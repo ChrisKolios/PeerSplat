@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PeerSplat: decentralized multi-robot Gaussian splatting SLAM. Agents start from unknown relative poses, align their maps from bird's-eye views, refine poses peer to peer, and each distills a map of the combined area.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PeerSplat: Decentralized Multi-Robot Gaussian Splatting SLAM via Rendering-Space Distillation and Unknown-Pose Alignment">
+  <meta property="og:description" content="PeerSplat: decentralized multi-robot Gaussian splatting SLAM. Agents start from unknown relative poses, align their maps from bird's-eye views, refine poses peer to peer, and each distills a map of the combined area.">
+  <meta property="og:image" content="fig_overview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>PeerSplat | Project Page</title>
+
+  <style>
+    /* ---------- Design tokens ---------- */
+    :root {
+      color-scheme: light;
+      --primary: #475569;
+      --primary-hover: #334155;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --fig-depth: #2b6cb0;   /* agent i */
+      --fig-opt: #d2691e;     /* agent j */
+      --radius: 12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    * { margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--primary); text-decoration: none; font-weight: 500; }
+    a:hover { color: var(--primary-hover); text-decoration: underline; }
+
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    img { display: block; max-width: 100%; height: auto; }
+
+    /* ---------- Main layout ---------- */
+    .main-content {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+      scroll-margin-top: 2rem;
+    }
+
+    h2 {
+      font-size: 1.75rem;
+      line-height: 1.3;
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--bg);
+    }
+
+    p { color: var(--text-body); }
+    p + p { margin-top: 1.2rem; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      text-align: center;
+      padding: 2rem 0 3rem;
+      scroll-margin-top: 2rem;
+    }
+
+    .hero .tagline {
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+
+    .nowrap { white-space: nowrap; }
+
+    .hero h1 {
+      font-size: 2.5rem;
+      line-height: 1.2;
+      text-wrap: balance;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero .authors {
+      font-size: 1.2rem;
+      color: var(--text);
+      margin-bottom: 0.6rem;
+      text-wrap: balance;
+    }
+    .hero .authors .author { white-space: nowrap; }
+    .hero .authors sup, .hero .affiliations sup { font-size: 0.7em; color: var(--text-muted); }
+    .hero .affiliations {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      margin-bottom: 2.5rem;
+      text-wrap: balance;
+    }
+    .hero .affiliations span { white-space: nowrap; display: inline-block; margin: 0 0.6rem; }
+    .pill small { font-weight: 500; color: var(--text-muted); }
+
+    /* ---------- Citation ---------- */
+    .bibtex {
+      margin-top: 0.8rem;
+      padding: 1rem 1.2rem;
+      overflow-x: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: 0.85rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      color: var(--text-body);
+      white-space: pre;
+    }
+    h3 { font-size: 1.1rem; margin: 1.6rem 0 0.4rem; color: var(--text); }
+
+    .pill-container { display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .pill:hover { border-color: var(--primary); color: var(--primary); text-decoration: none; }
+
+    /* ---------- Abstract ---------- */
+    .abstract p { text-align: justify; hyphens: auto; }
+
+    /* ---------- Pipeline figure ---------- */
+    .figure-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .figure-scroll img { width: 100%; min-width: 720px; }
+
+    figure figcaption {
+      margin-top: 1rem;
+      font-size: 0.92rem;
+      color: var(--text-body);
+    }
+    figcaption .label { font-weight: 700; color: var(--text); }
+    .c-depth { color: var(--fig-depth); font-weight: 700; }
+    .c-opt { color: var(--fig-opt); font-weight: 700; }
+    .figure-links { margin-top: 0.75rem; font-size: 0.85rem; color: var(--text-muted); }
+
+    /* ---------- Videos ---------- */
+    .intro { margin-bottom: 1.5rem; }
+
+    .video-stage {
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .video-stage video { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+    .note {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      font-style: italic;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 800px) {
+      .main-content { padding: 1.5rem 1rem; }
+      .hero h1 { font-size: 2rem; }
+      .card { padding: 1.5rem; }
+      .abstract p { text-align: left; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="supplementary/css/supplementary.css">
+  <link rel="stylesheet" href="supplementary/css/peersplat.css">
+
+  <!-- Classic scripts with relative paths, so the page also works when opened
+       from a folder. `defer` preserves this order. -->
+  <script defer src="supplementary/vendor/three/three.min.js"></script>
+  <script defer src="supplementary/vendor/three/OrbitControls.js"></script>
+  <script defer src="supplementary/vendor/three/lines/LineSegmentsGeometry.js"></script>
+  <script defer src="supplementary/vendor/three/lines/LineGeometry.js"></script>
+  <script defer src="supplementary/vendor/three/lines/LineMaterial.js"></script>
+  <script defer src="supplementary/vendor/three/lines/LineSegments2.js"></script>
+  <script defer src="supplementary/vendor/three/lines/Line2.js"></script>
+  <script defer src="supplementary/js/ps-loader.js"></script>
+  <script defer src="page.data.js"></script>
+  <!-- One pair of entries per scene: add a scene by adding its two files here. -->
+  <script defer src="supplementary/maps/office0.scene.js"></script>
+  <script defer src="supplementary/views/office0.views.js"></script>
+  <script defer src="supplementary/maps/chess.scene.js"></script>
+  <script defer src="supplementary/views/chess.views.js"></script>
+  <script defer src="supplementary/videos/videos.data.js"></script>
+  <script defer src="supplementary/js/page.js"></script>
+  <script defer src="supplementary/js/explorer.js"></script>
+  <script defer src="supplementary/js/bev-align.js"></script>
+  <script defer src="supplementary/js/view-compare.js"></script>
+  <script defer src="supplementary/js/video-gallery.js"></script>
+</head>
+<body>
+
+  <main class="main-content">
+
+    <header class="hero">
+      <p class="tagline">Project Page</p>
+      <h1>PeerSplat: Decentralized Multi-Robot Gaussian Splatting SLAM via Rendering-Space Distillation and <span class="nowrap">Unknown-Pose</span> Alignment</h1>
+      <p class="authors" id="authors"></p>
+      <p class="affiliations" id="affiliations"></p>
+
+      <div class="pill-container">
+        <a class="pill" id="pill-paper" href="#availability">Paper <small>coming soon</small></a>
+        <a class="pill" id="pill-code" href="#availability">Code <small>coming soon</small></a>
+        <a class="pill" href="#explorer">Map Explorer</a>
+        <a class="pill" href="#videos">Videos</a>
+      </div>
+    </header>
+
+    <details class="page-nav" id="page-nav">
+      <summary>On this page</summary>
+      <ul>
+        <li><a href="#abstract">Abstract</a></li>
+        <li><a href="#method">Method Overview</a></li>
+        <li><a href="#explorer">Map Explorer</a></li>
+        <li><a href="#alignment">BEV Alignment</a></li>
+        <li><a href="#refinement">Pose Refinement</a></li>
+        <li><a href="#distillation">Map Distillation</a></li>
+        <li><a href="#communication">Communication Payload</a></li>
+        <li><a href="#videos">Videos</a></li>
+        <li><a href="#availability">Paper &amp; Code</a></li>
+      </ul>
+    </details>
+
+    <section class="card abstract" id="abstract" aria-labelledby="abstract-title">
+      <h2 id="abstract-title">Abstract</h2>
+      <p>
+        Multi-agent systems capable of jointly estimating motion and reconstructing dense 3D
+        environments are key to the next generation of spatially intelligent robotics. However, most
+        collaborative 3D Gaussian Splatting (3DGS) SLAM systems either send keyframes to a central
+        server or assume that the initial relative poses of the agents are known. PeerSplat, a fully
+        decentralized SLAM framework, is introduced. Agents start with unknown relative poses and
+        communicate only peer to peer with camera images never shared. Pose estimation is achieved
+        with depth-based Generalized ICP (G-ICP) where each agent builds its own Gaussian map. For
+        inter-agent pose alignment, two agents exchange bird&rsquo;s-eye-view (BEV) images of their
+        Gaussian maps. Correspondences between these maps are found through a learned feature matcher
+        and the estimate is refined with G-ICP and cross-agent frame pairs. A decentralized pose graph
+        and distributed dense bundle adjustment are employed to ensure trajectory consistency. For
+        rendering-space distillation, each agent sends Gaussians that a respective peer needs to
+        render its viewpoints. Every agent then trains its own merged map on its own frames in
+        addition to these rendered views. Experiments on the synthetic Replica, MultiAria and
+        real-world 7-Scenes datasets show that PeerSplat, under unknown initial poses, is competitive
+        with state-of-the-art centralized and decentralized baselines.
+      </p>
+    </section>
+
+    <section id="highlights" aria-label="Headline results">
+      <div class="ps-tiles" id="ps-tiles"></div>
+    </section>
+
+    <section class="card" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">Method Overview</h2>
+      <figure>
+        <div class="figure-scroll">
+          <img src="fig_overview.png" width="2148" height="897"
+               alt="Overview of PeerSplat for two agents. Four stages run left to right: tracking and mapping, inter-agent alignment, pose refinement and map distillation. Agent i is on the top row and agent j on the bottom row, with the data they exchange over the peer-to-peer link between them.">
+        </div>
+        <figcaption>
+          <span class="label">Overview of PeerSplat for two agents <span class="c-i">i</span> and <span class="c-j">j</span> on 7-Scenes Chess</span>
+          (maps and trajectories from one run).
+          (a) Each agent tracks and maps individually in its own coordinate frame, maintaining a
+          persistent depth reference and Gaussian submaps. Agents exchange keyframe descriptors while
+          mapping. (b) Agents use bird&rsquo;s-eye-view summaries and selected depth samples to
+          estimate the transform between their frames. (c) Poses are refined via consensus on shared
+          poses during acquisition. After acquisition ends (dashed line), dense bundle adjustment
+          exchanges reduced systems. (d) Each agent sends teacher Gaussians and anchor poses to its
+          peer and distills its own student map, with regions learned from the peer tinted here for
+          visualization.
+        </figcaption>
+        <p class="figure-links"><a href="fig_overview.pdf">Open the vector figure (PDF)</a></p>
+      </figure>
+    </section>
+
+    <section class="card" id="explorer" aria-labelledby="explorer-title">
+      <h2 id="explorer-title">Interactive Map Explorer</h2>
+      <p class="intro">
+        Two agents map the same room from different and unknown start poses. Stage 1 shows each
+        agent&rsquo;s own Gaussian map and applies the transform that PeerSplat estimates between
+        their frames. Stage 2 compares one agent&rsquo;s map before and after distillation from its
+        peer. Colouring the points by agent shows which agent observed each region. Each map is
+        drawn as a sample of its Gaussian centres.
+      </p>
+      <div id="ps-explorer"></div>
+      <noscript><p class="note">The interactive 3D explorer needs JavaScript.</p></noscript>
+    </section>
+
+    <section class="card" id="alignment" aria-labelledby="alignment-title">
+      <h2 id="alignment-title">Bird&rsquo;s-Eye-View Alignment</h2>
+      <p class="intro">
+        The agents estimate the transform between their frames without exchanging camera images.
+        Each agent projects its Gaussian map into a gravity-aligned bird&rsquo;s-eye-view summary
+        with a colour layer and a height layer, and sends it to its peer. Matching the two summaries
+        reduces the search to a heading and a horizontal translation. The result is then verified
+        against 3D geometry and refined.
+      </p>
+      <div id="ps-bev"></div>
+      <noscript><p class="note">The alignment view needs JavaScript.</p></noscript>
+    </section>
+
+    <section class="card" id="refinement" aria-labelledby="refinement-title">
+      <h2 id="refinement-title">Decentralized Pose Refinement</h2>
+      <figure>
+        <div class="figure-scroll figure-narrow">
+          <img src="fig_pose_refinement.png" width="1047" height="1638" loading="lazy"
+               alt="Decentralized pose refinement on Replica Office-0. Panel a shows the pose graph of both agents with cross-agent edges and shared poses. Panel b shows the keyframes of the dense bundle adjustment, shared or private. Panel c shows agent j eliminating its private keyframes and exchanging a reduced system with agent i.">
+        </div>
+        <figcaption>
+          <span class="label">Decentralized pose refinement on Replica Office-0</span>,
+          where the two estimated trajectories overlap.
+          (a) The pose graph used for consensus. Coloured thick lines indicate odometry, dashed lines
+          are intra-agent loops (offset and arced for visibility), and black lines are cross-agent edges. Squares indicate shared poses,
+          for which the agents exchange proposals during consensus. (b) Keyframes of the dense bundle
+          adjustment. Square keyframes are shared between peers, and circles are kept private.
+          (c) One linear solve of the dense bundle adjustment. Agent <span class="c-j">j</span>
+          removes its private keyframes from its system and sends a reduced matrix and vector to
+          agent <span class="c-i">i</span>. Agent <span class="c-i">i</span> then solves for the
+          shared increment and sends it back. This round trip is repeated for each of the eight
+          linear solves.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="card" id="distillation" aria-labelledby="distillation-title">
+      <h2 id="distillation-title">Map Distillation</h2>
+      <figure>
+        <div class="figure-scroll">
+          <img src="fig_distillation.png" width="2148" height="726" loading="lazy"
+               alt="Map distillation from agent j to agent i on Replica Office-0. Agent j sends teacher Gaussians and anchor poses. Agent i renders colour, depth and opacity at those anchors and trains its student map on its own frames and the peer renders.">
+        </div>
+        <figcaption>
+          <span class="label">Map distillation from agent <span class="c-j">j</span> to agent <span class="c-i">i</span> on Replica Office-0.</span>
+          (a) Agent <span class="c-j">j</span> sends its teacher Gaussians and anchor poses. The
+          tinted area shows an area only observed by <span class="c-j">j</span>.
+          (b) Agent <span class="c-i">i</span> adds the received Gaussians to its own to start its
+          student map (skipping near-duplicates), and renders the colour, depth, and opacity from
+          them at the sender&rsquo;s anchor poses. (c) Agent <span class="c-i">i</span> trains its
+          student map, with each update using either an RGB-D frame from its own trajectory or a peer
+          render masked by its opacity. The tinted area indicates the region learned from its peer.
+          The same procedure also runs from agent <span class="c-i">i</span> to
+          <span class="c-j">j</span>.
+        </figcaption>
+      </figure>
+
+      <div class="ps-block" id="views-block">
+        <h3>Rendered Views Before and After Distillation</h3>
+        <p class="intro">
+          Each image is one agent&rsquo;s map rendered at a camera pose of its peer. Before
+          distillation, the map has gaps in the regions that the agent did not observe. After
+          distillation, the agent&rsquo;s own map covers the view without the agent receiving any
+          of its peer&rsquo;s camera images.
+        </p>
+        <div id="ps-views"></div>
+      </div>
+    </section>
+
+    <section class="card" id="communication" aria-labelledby="communication-title">
+      <h2 id="communication-title">Communication Payload</h2>
+      <p class="intro">
+        Agents do not transmit colour images. The bar shows the share of the bytes exchanged at
+        each stage on Replica Office-0. Most of the payload is the teacher Gaussians sent once for
+        distillation.
+      </p>
+      <div id="ps-link"></div>
+      <h3>Payload and Rendering Quality by Fusion Method</h3>
+      <p class="intro">
+        Distillation is compared with averaging Gaussian parameters between the agents and with
+        centralized training on uploaded keyframe images, using the same camera poses. PeerSplat
+        exchanges the fewest bytes and has the PSNR closest to centralized training.
+      </p>
+      <div id="ps-payload"></div>
+    </section>
+
+    <section class="card" id="videos" aria-labelledby="videos-title">
+      <h2 id="videos-title">Videos</h2>
+      <div id="ps-videos"></div>
+    </section>
+
+    <section class="card" id="availability" aria-labelledby="availability-title">
+      <h2 id="availability-title">Paper &amp; Code</h2>
+      <h3>Paper</h3>
+      <p id="paper-text">The preprint is in preparation. The link will be added here.</p>
+      <h3>Code</h3>
+      <p id="code-text">The code will be released after the review process.</p>
+      <div id="citation">
+        <h3>Citation</h3>
+        <pre class="bibtex" id="bibtex"></pre>
+      </div>
+      <div id="ack">
+        <h3>Acknowledgment</h3>
+        <p id="ack-text"></p>
+      </div>
+    </section>
+
+  </main>
+
+</body>
+</html>
