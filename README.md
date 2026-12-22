@@ -1,6 +1,8 @@
 # PeerSplat: Decentralized Multi-Robot Gaussian Splatting SLAM via Rendering-Space Distillation and Unknown-Pose Alignment
 
-<!-- Authors and affiliations go here, in the same order as the paper. -->
+**Nillan Nimal<sup>1*</sup>, Ishaan Mehta<sup>1*</sup>, Mahboubeh Asadi<sup>1*</sup>, Christopher Kolios<sup>1</sup>, Wenbin Li<sup>2</sup>, Kourosh Zareinia<sup>1</sup>, Sajad Saeedi<sup>3</sup>**
+
+<sup>1</sup>Toronto Metropolitan University · <sup>2</sup>University of Bath · <sup>3</sup>University College London · <sup>*</sup>Equal contribution
 
 **[Project page](https://chriskolios.github.io/PeerSplat/)** · **Paper** (coming soon) · **Code** (coming soon)
 
