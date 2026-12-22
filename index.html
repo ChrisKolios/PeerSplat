@@ -4,10 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="PeerSplat: decentralized multi-robot Gaussian splatting SLAM. Agents start from unknown relative poses, align their maps from bird's-eye views, refine poses peer to peer, and each distills a map of the combined area.">
+  <meta name="author" content="Nillan Nimal, Ishaan Mehta, Mahboubeh Asadi, Christopher Kolios, Wenbin Li, Kourosh Zareinia, Sajad Saeedi">
+  <link rel="canonical" href="https://chriskolios.github.io/PeerSplat/">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://chriskolios.github.io/PeerSplat/">
   <meta property="og:title" content="PeerSplat: Decentralized Multi-Robot Gaussian Splatting SLAM via Rendering-Space Distillation and Unknown-Pose Alignment">
   <meta property="og:description" content="PeerSplat: decentralized multi-robot Gaussian splatting SLAM. Agents start from unknown relative poses, align their maps from bird's-eye views, refine poses peer to peer, and each distills a map of the combined area.">
-  <meta property="og:image" content="fig_overview.png">
+  <meta property="og:image" content="https://chriskolios.github.io/PeerSplat/fig_overview.png">
   <meta name="twitter:card" content="summary_large_image">
   <title>PeerSplat | Project Page</title>
 
@@ -271,17 +274,23 @@
         collaborative 3D Gaussian Splatting (3DGS) SLAM systems either send keyframes to a central
         server or assume that the initial relative poses of the agents are known. PeerSplat, a fully
         decentralized SLAM framework, is introduced. Agents start with unknown relative poses and
-        communicate only peer to peer with camera images never shared. Pose estimation is achieved
-        with depth-based Generalized ICP (G-ICP) where each agent builds its own Gaussian map. For
-        inter-agent pose alignment, two agents exchange bird&rsquo;s-eye-view (BEV) images of their
-        Gaussian maps. Correspondences between these maps are found through a learned feature matcher
-        and the estimate is refined with G-ICP and cross-agent frame pairs. A decentralized pose graph
-        and distributed dense bundle adjustment are employed to ensure trajectory consistency. For
-        rendering-space distillation, each agent sends Gaussians that a respective peer needs to
-        render its viewpoints. Every agent then trains its own merged map on its own frames in
-        addition to these rendered views. Experiments on the synthetic Replica, MultiAria and
-        real-world 7-Scenes datasets show that PeerSplat, under unknown initial poses, is competitive
-        with state-of-the-art centralized and decentralized baselines.
+        communicate only peer to peer with camera images never shared. Each agent performs trajectory
+        tracking with depth-based Generalized ICP (G-ICP) and maps the scene as a set of Gaussian
+        submaps. For inter-agent pose alignment, two agents exchange bird&rsquo;s-eye-view (BEV)
+        images of their Gaussian maps. Correspondences between these maps are found through a learned
+        feature matcher and the estimate is refined with G-ICP and cross-agent frame pairs. A
+        decentralized pose graph and distributed dense bundle adjustment are employed to ensure
+        trajectory consistency. For rendering-space distillation, each agent sends Gaussians that a
+        respective peer needs to render its viewpoints. Every agent then trains its own merged map on
+        its own frames in addition to these rendered views. Experiments on the synthetic Replica and
+        real-world AriaMultiagent and 7-Scenes datasets show that PeerSplat, under unknown initial
+        poses, is competitive with state-of-the-art centralized and decentralized baselines. On all
+        three datasets, it achieves the highest PSNR among decentralized dense methods such as
+        CoMA-SLAM, even though these are given the initial poses, and the most accurate rendered
+        depth of all methods that report it. On Replica, its PSNR (41.19 dB) is second only to the
+        centralized GRAND-SLAM, by 0.16 dB, and its ATE (0.15 cm) is the lowest among methods without
+        known initial poses. On 7-Scenes, it achieves the highest PSNR (21.27 dB) and the lowest ATE
+        (4.54 cm) of all methods, and on AriaMultiagent the lowest ATE (0.12 cm).
       </p>
     </section>
 
@@ -421,7 +430,7 @@
       <h3>Paper</h3>
       <p id="paper-text">The preprint is in preparation. The link will be added here.</p>
       <h3>Code</h3>
-      <p id="code-text">The code will be released after the review process.</p>
+      <p id="code-text">The code will be made publicly available upon acceptance of the paper.</p>
       <div id="citation">
         <h3>Citation</h3>
         <pre class="bibtex" id="bibtex"></pre>

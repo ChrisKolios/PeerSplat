@@ -24,13 +24,16 @@
 
   function hero(page) {
     var a = $('authors'), f = $('affiliations');
+    var anyEqual = false;
     if (page.authors && page.authors.length) {
       page.authors.forEach(function (p, i) {
         var s = el('span', 'author');
         var name = p.url ? el('a', null, p.name) : document.createTextNode(p.name);
         if (p.url) { name.href = p.url; }
         s.appendChild(name);
-        if (p.aff && p.aff.length && page.affiliations.length > 1) { s.appendChild(el('sup', null, p.aff.join(','))); }
+        var marks = (p.aff && p.aff.length && page.affiliations.length > 1) ? p.aff.join(',') : '';
+        if (p.equal) { marks += '*'; anyEqual = true; }
+        if (marks) { s.appendChild(el('sup', null, marks)); }
         if (i < page.authors.length - 1) { s.appendChild(document.createTextNode(',')); }
         a.appendChild(s); a.appendChild(document.createTextNode(' '));
       });
@@ -40,6 +43,12 @@
         s.appendChild(document.createTextNode(name));
         f.appendChild(s);
       });
+      if (anyEqual && page.equalNote) {
+        var n = el('span');
+        n.appendChild(el('sup', null, '*'));
+        n.appendChild(document.createTextNode(page.equalNote));
+        f.appendChild(n);
+      }
     } else { a.hidden = true; f.hidden = true; }
 
     var L = page.links || {};
